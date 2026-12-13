@@ -135,6 +135,24 @@ create index savings_goals_user_status_idx
 create index goal_contributions_user_goal_date_idx
   on public.goal_contributions (user_id, goal_id, contribution_date desc);
 
+create function public.create_default_cash_account()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  insert into public.accounts (user_id, name, account_type, currency_code)
+  values (new.id, 'Efectivo', 'cash', new.currency_code);
+
+  return new;
+end;
+$$;
+
+create trigger profiles_create_default_cash_account
+after insert on public.profiles
+for each row execute function public.create_default_cash_account();
+
 create function public.set_updated_at()
 returns trigger
 language plpgsql

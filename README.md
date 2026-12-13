@@ -53,13 +53,23 @@ para que cada usuario solo pueda acceder a sus propios datos. Al registrarse
 un usuario de Supabase Auth, también se crea su perfil y sus categorías
 iniciales. La moneda predeterminada es `COP`.
 
-Ejecuta este esquema una sola vez por proyecto Supabase.
-Este paso crea el esquema, pero todavía no conecta la aplicación con Supabase.
+Ejecuta este esquema una sola vez por proyecto Supabase. La aplicación usa
+Supabase Auth y guarda los movimientos desde el panel con la sesión del usuario.
 
 Si ya ejecutaste el esquema inicial, aplica también
 [`supabase/migrations/20261212230000_fix_category_color_constraint.sql`](./supabase/migrations/20261212230000_fix_category_color_constraint.sql)
 en SQL Editor. Corrige la validación del color de las categorías para que el
 trigger de registro pueda crear las categorías iniciales.
+
+Para registrar movimientos desde el panel, aplica además
+[`supabase/migrations/20261212230500_seed_default_cash_accounts.sql`](./supabase/migrations/20261212230500_seed_default_cash_accounts.sql).
+Añade una cuenta manual “Efectivo” a los perfiles existentes que aún no tengan
+cuentas y la crea automáticamente para perfiles nuevos.
+
+Después de aplicar las migraciones, el panel permite guardar ingresos y gastos
+con descripción, importe, fecha, cuenta, categoría y nota opcional. También
+muestra el resumen del mes y los 50 movimientos recientes; cada movimiento se
+puede eliminar desde la lista.
 
 ## Autenticación
 
