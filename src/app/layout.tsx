@@ -1,25 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Asistente Financiero",
-  description: "Aplicacion de finanzas personales.",
+  title: {
+    default: "Finora | Finanzas más claras, vida más ligera",
+    template: "%s | Finora",
+  },
+  description:
+    "Organiza tus finanzas, entiende tus hábitos y avanza hacia tus metas desde un solo lugar.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="es">
       <body>{children}</body>
     </html>
   );

@@ -1,0 +1,491 @@
+.page {
+  --ink: #22372a;
+  --muted: #78827a;
+  --green: #355f43;
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: minmax(380px, 0.94fr) 1.06fr;
+  color: var(--ink);
+  background: #fff;
+}
+
+.visualPanel {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 37px clamp(35px, 6vw, 88px) 25px;
+  color: #f7f7ef;
+  background: #2b4935;
+}
+
+.visualPanel::before {
+  position: absolute;
+  top: 28%;
+  left: -180px;
+  width: 550px;
+  height: 550px;
+  border: 1px solid rgb(231 238 218 / 8%);
+  border-radius: 50%;
+  content: "";
+}
+
+.visualPanel::after {
+  position: absolute;
+  top: 34%;
+  left: -130px;
+  width: 450px;
+  height: 450px;
+  border: 1px solid rgb(231 238 218 / 8%);
+  border-radius: 50%;
+  content: "";
+}
+
+.brand,
+.mobileBrand {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 9px;
+  color: white;
+  font-size: 23px;
+  font-weight: 750;
+  letter-spacing: -1.3px;
+}
+
+.brandMark {
+  display: grid;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 10px;
+  color: #2b4935;
+  background: #f1f3e7;
+}
+
+.brandMark svg {
+  width: 24px;
+  height: 24px;
+}
+
+.visualContent {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 470px);
+  margin: auto;
+  padding: 65px 0 52px;
+}
+
+.visualBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border: 1px solid rgb(230 237 222 / 20%);
+  border-radius: 999px;
+  color: #d3ddce;
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 1px;
+}
+
+.visualBadge span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b6ca9b;
+  box-shadow: 0 0 0 3px rgb(182 202 155 / 12%);
+}
+
+.visualContent h1 {
+  margin-top: 26px;
+  font-size: clamp(42px, 5vw, 60px);
+  font-weight: 500;
+  letter-spacing: -4px;
+  line-height: 1.08;
+}
+
+.visualContent h1 span {
+  color: #bdcdaa;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.84em;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -4px;
+}
+
+.visualContent > p {
+  max-width: 355px;
+  margin-top: 18px;
+  color: #c1ccbf;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.miniChart {
+  margin-top: 45px;
+  padding: 17px 17px 12px;
+  border: 1px solid rgb(240 243 231 / 17%);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 4%);
+  backdrop-filter: blur(7px);
+}
+
+.miniChartHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #e4e9dc;
+  font-size: 9px;
+  font-weight: 550;
+}
+
+.miniChartPeriod {
+  color: #aab9a6;
+  font-size: 7px;
+  letter-spacing: 1px;
+}
+
+.miniChart svg {
+  width: 100%;
+  height: 105px;
+  margin-top: 11px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    rgb(231 238 224 / 9%) 32px,
+    transparent 33px
+  );
+}
+
+.miniChartLabels {
+  display: flex;
+  justify-content: space-between;
+  color: #9faf9e;
+  font-size: 7px;
+}
+
+.panelFooter {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  color: #b9c5b7;
+  font-size: 8px;
+}
+
+.decorativeCircle {
+  position: absolute;
+  right: -80px;
+  bottom: -180px;
+  width: 330px;
+  height: 330px;
+  border: 1px solid rgb(231 238 218 / 8%);
+  border-radius: 50%;
+}
+
+.formPanel {
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 44px;
+}
+
+.mobileBrand {
+  display: none;
+}
+
+.formWrap {
+  width: min(100%, 380px);
+}
+
+.formHeading {
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  color: #779077;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.formHeading h2 {
+  margin-top: 12px;
+  color: #263b2d;
+  font-size: 34px;
+  font-weight: 570;
+  letter-spacing: -1.8px;
+}
+
+.formHeading > p:last-child {
+  margin-top: 9px;
+  color: #849087;
+  font-size: 11px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #49594d;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.field > input,
+.passwordWrap input {
+  width: 100%;
+  height: 47px;
+  padding: 0 13px;
+  outline: none;
+  border: 1px solid #e6e9e3;
+  border-radius: 8px;
+  color: #344638;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 450;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.field input::placeholder {
+  color: #b1b8b2;
+}
+
+.field > input:focus,
+.passwordWrap input:focus {
+  border-color: #7a9a7c;
+  box-shadow: 0 0 0 3px rgb(87 125 89 / 10%);
+}
+
+.passwordWrap {
+  position: relative;
+  display: block;
+}
+
+.passwordWrap input {
+  padding-right: 45px;
+}
+
+.passwordToggle {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  display: grid;
+  width: 23px;
+  height: 23px;
+  padding: 2px;
+  place-items: center;
+  border: 0;
+  color: #88948b;
+  background: transparent;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.passwordToggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.formOptions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: -1px;
+}
+
+.remember {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #758078;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.remember input {
+  width: 13px;
+  height: 13px;
+  accent-color: #456f4e;
+}
+
+.forgotButton {
+  padding: 2px 0;
+  border: 0;
+  color: #5e7d63;
+  background: transparent;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.forgotButton:hover,
+.switchMode button:hover,
+.backLink:hover {
+  color: #315a3c;
+}
+
+.notice {
+  margin: -2px 0;
+  padding: 10px 11px;
+  border: 1px solid #dfe9d9;
+  border-radius: 7px;
+  color: #526d52;
+  background: #f3f7ef;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.errorNotice {
+  border-color: #eed5d2;
+  color: #8d403a;
+  background: #fcf1ef;
+}
+
+.submitButton {
+  display: flex;
+  min-height: 47px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 3px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: #355f43;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    transform 150ms ease;
+}
+
+.submitButton:hover {
+  background: #284b34;
+  transform: translateY(-1px);
+}
+
+.submitButton:disabled {
+  background: #7e9683;
+  cursor: wait;
+  transform: none;
+}
+
+.submitButton span {
+  font-size: 15px;
+}
+
+.switchMode {
+  margin-top: 24px;
+  color: #858f87;
+  font-size: 10px;
+  text-align: center;
+}
+
+.switchMode button {
+  padding: 0;
+  border: 0;
+  color: #527558;
+  background: transparent;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.secureNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 42px;
+  color: #89938b;
+  font-size: 9px;
+}
+
+.secureNote svg {
+  width: 17px;
+  height: 17px;
+  color: #7d987c;
+}
+
+.backLink {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 7px;
+  margin: 31px auto 0;
+  color: #8a948c;
+  font-size: 9px;
+  transition: color 150ms ease;
+}
+
+.backLink span {
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+
+  .visualPanel {
+    display: none;
+  }
+
+  .formPanel {
+    position: relative;
+    min-height: 100vh;
+    align-items: flex-start;
+    padding: 105px 24px 45px;
+  }
+
+  .mobileBrand {
+    position: absolute;
+    top: 28px;
+    left: 24px;
+    display: inline-flex;
+    color: #263b2d;
+    font-size: 21px;
+  }
+
+  .mobileBrand .brandMark {
+    width: 29px;
+    height: 29px;
+    color: white;
+    background: #355f43;
+  }
+
+  .formWrap {
+    margin: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field > input,
+  .passwordWrap input,
+  .submitButton,
+  .forgotButton,
+  .switchMode button,
+  .backLink {
+    transition: none;
+  }
+}
