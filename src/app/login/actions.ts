@@ -1,6 +1,7 @@
 "use server";
 
 import type { AuthError } from "@supabase/supabase-js";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -78,10 +79,22 @@ export async function signUp(
   }
 
   const supabase = await createClient();
+  const requestHeaders = await headers();
+  const protocol =
+    requestHeaders.get("x-forwarded-proto") ??
+    requestHeaders.get("x-forwarded-protocol") ??
+    "https";
+  const host =
+    requestHeaders.get("x-forwarded-host") ??
+    requestHeaders.get("host");
+  const emailRedirectTo = host
+    ? `${protocol}://${host}/auth/callback`
+    : undefined;
   const { data, error } = await supabase.auth.signUp({
     ...credentials,
     options: {
       data: { full_name: fullName.trim() },
+      emailRedirectTo,
     },
   });
 

@@ -78,3 +78,7 @@ sesiones en cookies. El servidor lee `SUPABASE_URL` y
 `SUPABASE_PUBLISHABLE_KEY` desde `.env.local`; reinicia `npm run dev` después
 de cambiarlas. `SUPABASE_SECRET_KEY` no se usa en el navegador y no debe
 publicarse. Para iniciar sesión, utiliza el correo electrónico de la cuenta.
+
+Cuando el registro requiere confirmación por correo, configura en Supabase
+Authentication → URL Configuration la URL pública de la aplicación como Site
+URL y añade `https://<tu-dominio>/auth/callback` a Redirect URLs.
