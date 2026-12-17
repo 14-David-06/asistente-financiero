@@ -54,6 +54,18 @@ export function AccountForm({ currencyCode }: { currencyCode: string }) {
             />
           </label>
         </div>
+        <label className={styles.field}>
+          <span>Saldo inicial (puede ser negativo para una deuda)</span>
+          <input
+            name="opening_balance"
+            type="number"
+            min="-999999999999.99"
+            max="999999999999.99"
+            step="0.01"
+            defaultValue="0"
+            required
+          />
+        </label>
         {state.error && (
           <p className={`${styles.formMessage} ${styles.formError}`} role="alert">
             {state.error}

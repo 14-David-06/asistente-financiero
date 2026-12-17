@@ -36,6 +36,22 @@ export type FinanceBackup = {
       currency_code: string;
       transaction_date: string;
       notes: string | null;
+      recurring_rule_id: string | null;
+      recurrence_due_date: string | null;
+    }>;
+    recurring_transactions: Array<{
+      id: string;
+      account_id: string;
+      category_id: string;
+      transaction_type: MovementType;
+      description: string;
+      amount: Numeric;
+      currency_code: string;
+      frequency: "weekly" | "monthly" | "yearly";
+      start_date: string;
+      next_due_date: string;
+      notes: string | null;
+      is_active: boolean;
     }>;
     budgets: Array<{
       id: string;
@@ -211,7 +227,11 @@ export function parseFinanceBackup(
       !row.description.trim() ||
       !isCurrency(row.currency_code) ||
       !isDate(row.transaction_date) ||
-      !nullableText(row.notes)
+      !nullableText(row.notes) ||
+      !(row.recurring_rule_id === null || row.recurring_rule_id === undefined ||
+        isUuid(row.recurring_rule_id)) ||
+      !(row.recurrence_due_date === null || row.recurrence_due_date === undefined ||
+        isDate(row.recurrence_due_date))
     ) {
       return null;
     }
@@ -228,8 +248,48 @@ export function parseFinanceBackup(
       currency_code: row.currency_code,
       transaction_date: row.transaction_date,
       notes: row.notes,
+      recurring_rule_id: row.recurring_rule_id == null ? null : row.recurring_rule_id,
+      recurrence_due_date: row.recurrence_due_date == null ? null : row.recurrence_due_date,
     };
   });
+  const recurringTransactions = rows(
+    data.recurring_transactions === undefined ? [] : data.recurring_transactions,
+    (row) => {
+      if (
+        !isUuid(row.id) ||
+        !isUuid(row.account_id) ||
+        !isUuid(row.category_id) ||
+        (row.transaction_type !== "income" && row.transaction_type !== "expense") ||
+        typeof row.description !== "string" ||
+        !row.description.trim() ||
+        !isCurrency(row.currency_code) ||
+        !["weekly", "monthly", "yearly"].includes(String(row.frequency)) ||
+        !isDate(row.start_date) ||
+        !isDate(row.next_due_date) ||
+        row.next_due_date < row.start_date ||
+        !nullableText(row.notes) ||
+        typeof row.is_active !== "boolean"
+      ) {
+        return null;
+      }
+      const amount = decimal(row.amount);
+      if (amount === null) return null;
+      return {
+        id: row.id,
+        account_id: row.account_id,
+        category_id: row.category_id,
+        transaction_type: row.transaction_type as MovementType,
+        description: row.description,
+        amount,
+        currency_code: row.currency_code,
+        frequency: row.frequency as "weekly" | "monthly" | "yearly",
+        start_date: row.start_date,
+        next_due_date: row.next_due_date,
+        notes: row.notes,
+        is_active: row.is_active,
+      };
+    },
+  );
   const budgets = rows(data.budgets, (row) => {
     if (
       !isUuid(row.id) ||
@@ -308,6 +368,7 @@ export function parseFinanceBackup(
     !accounts ||
     !categories ||
     !transactions ||
+    !recurringTransactions ||
     !budgets ||
     !savingsGoals ||
     !goalContributions
@@ -321,6 +382,9 @@ export function parseFinanceBackup(
   const accountById = new Map(accounts.map((account) => [account.id, account]));
   const categoryById = new Map(categories.map((category) => [category.id, category]));
   const goalIds = new Set(savingsGoals.map((goal) => goal.id));
+  const recurringById = new Map(
+    recurringTransactions.map((rule) => [rule.id, rule]),
+  );
   const categoryKeys = new Set(
     categories.map((category) => `${category.kind}:${category.name}`),
   );
@@ -335,6 +399,9 @@ export function parseFinanceBackup(
     return (
       !account ||
       account.currency_code !== transaction.currency_code ||
+      (transaction.recurring_rule_id !== null &&
+        (!recurringById.has(transaction.recurring_rule_id) ||
+          transaction.recurrence_due_date === null)) ||
       (transaction.transaction_type === "transfer"
         ? !transaction.destination_account_id ||
           transaction.destination_account_id === transaction.account_id ||
@@ -346,8 +413,18 @@ export function parseFinanceBackup(
             category?.kind !== transaction.transaction_type))
     );
   });
+  const hasInvalidRecurringTransaction = recurringTransactions.some((rule) => {
+    const account = accountById.get(rule.account_id);
+    const category = categoryById.get(rule.category_id);
+    return (
+      !account ||
+      account.currency_code !== rule.currency_code ||
+      category?.kind !== rule.transaction_type
+    );
+  });
   const hasInvalidRelations =
     hasInvalidTransaction ||
+    hasInvalidRecurringTransaction ||
     categoryKeys.size !== categories.length ||
     budgetKeys.size !== budgets.length ||
     budgets.some((budget) => categoryById.get(budget.category_id)?.kind !== "expense") ||
@@ -371,6 +448,7 @@ export function parseFinanceBackup(
         accounts,
         categories,
         transactions,
+        recurring_transactions: recurringTransactions,
         budgets,
         savings_goals: savingsGoals,
         goal_contributions: goalContributions,

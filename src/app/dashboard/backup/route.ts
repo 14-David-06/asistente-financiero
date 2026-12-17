@@ -22,17 +22,21 @@ async function getAuthenticatedUser() {
 async function fetchAll<T>(
   load: (from: number, to: number) => PromiseLike<{
     data: T[] | null;
-    error: { message: string } | null;
+    error: { code?: string; message: string } | null;
   }>,
 ) {
   const result: T[] = [];
   for (let from = 0; ; from += PAGE_SIZE) {
     const { data, error } = await load(from, from + PAGE_SIZE - 1);
-    if (error) return { data: null, error: error.message };
+    if (error) return { data: null, error };
     result.push(...(data ?? []));
     if (!data || data.length < PAGE_SIZE) break;
   }
   return { data: result, error: null };
+}
+
+function isMissingRecurringTable(error: { code?: string; message: string } | null) {
+  return error?.code === "PGRST205" && error.message.includes("recurring_transactions");
 }
 
 export async function GET() {
@@ -44,6 +48,7 @@ export async function GET() {
     accounts,
     categories,
     transactions,
+    recurringTransactions,
     budgets,
     savingsGoals,
     goalContributions,
@@ -63,6 +68,9 @@ export async function GET() {
       supabase.from("transactions").select("*").order("id").range(from, to),
     ),
     fetchAll((from, to) =>
+      supabase.from("recurring_transactions").select("*").order("id").range(from, to),
+    ),
+    fetchAll((from, to) =>
       supabase.from("budgets").select("*").order("id").range(from, to),
     ),
     fetchAll((from, to) =>
@@ -72,18 +80,23 @@ export async function GET() {
       supabase.from("goal_contributions").select("*").order("id").range(from, to),
     ),
   ]);
+  const recurringMigrationMissing = isMissingRecurringTable(recurringTransactions.error);
+  const recurringRows = recurringMigrationMissing
+    ? []
+    : recurringTransactions.data;
   const errors = [
     profileError?.message,
-    accounts.error,
-    categories.error,
-    transactions.error,
-    budgets.error,
-    savingsGoals.error,
-    goalContributions.error,
+    accounts.error?.message,
+    categories.error?.message,
+    transactions.error?.message,
+    recurringMigrationMissing ? null : recurringTransactions.error?.message,
+    budgets.error?.message,
+    savingsGoals.error?.message,
+    goalContributions.error?.message,
   ].filter((message): message is string => Boolean(message));
 
   if (errors.length || !profile || !accounts.data || !categories.data ||
-    !transactions.data || !budgets.data || !savingsGoals.data ||
+    !transactions.data || !recurringRows || !budgets.data || !savingsGoals.data ||
     !goalContributions.data) {
     console.error("No se pudo crear el respaldo financiero.", errors);
     return Response.json(
@@ -102,6 +115,7 @@ export async function GET() {
       accounts: accounts.data,
       categories: categories.data,
       transactions: transactions.data,
+      recurring_transactions: recurringRows,
       budgets: budgets.data,
       savings_goals: savingsGoals.data,
       goal_contributions: goalContributions.data,
@@ -158,6 +172,7 @@ export async function POST(request: Request) {
     accounts,
     categories,
     transactions,
+    recurringTransactions,
     budgets,
     savingsGoals,
     goalContributions,
@@ -176,6 +191,11 @@ export async function POST(request: Request) {
     fetchAll((from, to) =>
       supabase.from("transactions").select("id").order("id").range(from, to),
     ),
+    data.recurring_transactions.length === 0
+      ? Promise.resolve({ data: [], error: null })
+      : fetchAll((from, to) =>
+          supabase.from("recurring_transactions").select("id").order("id").range(from, to),
+        ),
     fetchAll((from, to) =>
       supabase
         .from("budgets")
@@ -192,13 +212,27 @@ export async function POST(request: Request) {
   ]);
   const lookupErrors = [
     profilesError?.message,
-    accounts.error,
-    categories.error,
-    transactions.error,
-    budgets.error,
-    savingsGoals.error,
-    goalContributions.error,
+    accounts.error?.message,
+    categories.error?.message,
+    transactions.error?.message,
+    recurringTransactions.error?.message,
+    budgets.error?.message,
+    savingsGoals.error?.message,
+    goalContributions.error?.message,
   ].filter((message): message is string => Boolean(message));
+
+  if (
+    data.recurring_transactions.length > 0 &&
+    isMissingRecurringTable(recurringTransactions.error)
+  ) {
+    return Response.json(
+      {
+        error:
+          "Aplica primero la migración 20261213000000_financial_planning_and_recurring_transactions.sql en Supabase para restaurar las recurrencias.",
+      },
+      { status: 409 },
+    );
+  }
 
   if (
     lookupErrors.length ||
@@ -206,6 +240,7 @@ export async function POST(request: Request) {
     !accounts.data ||
     !categories.data ||
     !transactions.data ||
+    !recurringTransactions.data ||
     !budgets.data ||
     !savingsGoals.data ||
     !goalContributions.data
@@ -223,6 +258,7 @@ export async function POST(request: Request) {
     categories.data.map((category) => `${category.kind}:${category.name}`),
   );
   const existingTransactionIds = new Set(transactions.data.map((row) => row.id));
+  const existingRecurringIds = new Set(recurringTransactions.data.map((row) => row.id));
   const existingBudgetIds = new Set(budgets.data.map((row) => row.id));
   const existingGoalIds = new Set(savingsGoals.data.map((row) => row.id));
   const existingContributionIds = new Set(goalContributions.data.map((row) => row.id));
@@ -313,6 +349,7 @@ export async function POST(request: Request) {
     accounts: 0,
     categories: 0,
     transactions: 0,
+    recurring_transactions: 0,
     budgets: 0,
     savings_goals: 0,
     goal_contributions: 0,
@@ -331,6 +368,18 @@ export async function POST(request: Request) {
     },
     { table: "categories", rows: categoryRows, countKey: "categories" },
     {
+      table: "recurring_transactions",
+      rows: data.recurring_transactions
+        .filter((row) => !existingRecurringIds.has(row.id))
+        .map((row) => ({
+          ...row,
+          account_id: accountIds.get(row.account_id) ?? row.account_id,
+          category_id: categoryIds.get(row.category_id) ?? row.category_id,
+          user_id: user.id,
+        })),
+      countKey: "recurring_transactions",
+    },
+    {
       table: "transactions",
       rows: data.transactions
         .filter((row) => !existingTransactionIds.has(row.id))
@@ -343,6 +392,12 @@ export async function POST(request: Request) {
           category_id: row.category_id
             ? categoryIds.get(row.category_id) ?? row.category_id
             : null,
+          ...(row.recurring_rule_id
+            ? {
+                recurring_rule_id: row.recurring_rule_id,
+                recurrence_due_date: row.recurrence_due_date,
+              }
+            : {}),
           user_id: user.id,
         })),
       countKey: "transactions",

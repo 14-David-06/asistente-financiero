@@ -51,9 +51,10 @@ export function BackupPanel() {
         budgets,
         savings_goals: goals,
         goal_contributions: contributions,
+        recurring_transactions: recurring,
       } = result.counts;
       setMessage(
-        `Se añadieron ${transactions} movimientos, ${accounts} cuentas, ${categories} categorías, ${budgets} presupuestos, ${goals} metas y ${contributions} aportes. Los registros existentes se conservaron.`,
+        `Se añadieron ${transactions} movimientos, ${accounts} cuentas, ${categories} categorías, ${budgets} presupuestos, ${goals} metas, ${contributions} aportes y ${recurring ?? 0} reglas recurrentes. Los registros existentes se conservaron.`,
       );
       form.reset();
       router.refresh();
@@ -70,8 +71,8 @@ export function BackupPanel() {
         <p className={styles.eyebrow}>PROTEGE TUS DATOS</p>
         <h2>Respaldo de tu información</h2>
         <p className={styles.backupDescription}>
-          Descarga una copia de tus cuentas, movimientos, categorías, presupuestos y metas.
-          Guárdala en un lugar seguro.
+          Descarga una copia de tus cuentas, movimientos, categorías, presupuestos, metas y
+          recurrencias. Guárdala en un lugar seguro.
         </p>
       </div>
       <div className={styles.backupActions}>

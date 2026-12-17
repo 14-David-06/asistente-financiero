@@ -66,14 +66,30 @@ Para registrar movimientos desde el panel, aplica además
 Añade una cuenta manual “Efectivo” a los perfiles existentes que aún no tengan
 cuentas y la crea automáticamente para perfiles nuevos.
 
+Para activar presupuestos, metas de ahorro y movimientos recurrentes, aplica
+también [`supabase/migrations/20261213000000_financial_planning_and_recurring_transactions.sql`](./supabase/migrations/20261213000000_financial_planning_and_recurring_transactions.sql)
+en SQL Editor. Esta migración añade las reglas de recurrencia y la función
+segura que registra sus vencimientos sin duplicarlos.
+
 Después de aplicar las migraciones, el panel permite guardar ingresos y gastos
-con descripción, importe, fecha, cuenta, categoría y nota opcional. También
-muestra el resumen del mes y los 50 movimientos recientes; cada movimiento se
-puede eliminar desde la lista.
+con descripción, importe, fecha, cuenta, categoría y nota opcional. El historial
+se puede buscar por descripción y filtrar por tipo, cuenta, categoría y fechas;
+permite editar movimientos, eliminarlos y deshacer la última eliminación.
+También muestra el resumen mensual y los saldos por cuenta, calculados desde el
+saldo inicial (editable al crear una cuenta), movimientos y transferencias,
+manteniendo separadas las monedas.
+
+Puedes crear presupuestos mensuales por categoría con alertas al acercarte o
+superar el límite, y metas de ahorro con fecha objetivo y aportes registrados.
+Los movimientos recurrentes admiten frecuencia semanal, mensual o anual. Sus
+vencimientos se procesan al abrir el panel; si no visitas la aplicación en la
+fecha prevista, se registran la próxima vez que regreses. No se requiere un
+cron externo.
 
 El panel permite descargar un respaldo JSON de todos los datos financieros y
 restaurarlo en la misma cuenta. La restauración combina los registros sin
-eliminar datos existentes; guarda las copias descargadas en un lugar seguro.
+eliminar datos existentes, incluyendo movimientos recurrentes; guarda las
+copias descargadas en un lugar seguro.
 También puedes añadir cuentas desde el formulario de movimientos. Para llenar
 un movimiento por voz, di una frase como “Gasto 36 mil en gasolina, categoría
 Transporte, cuenta Efectivo, ayer” y revisa los campos antes de guardarlo. La
