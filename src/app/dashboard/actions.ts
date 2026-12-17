@@ -9,6 +9,24 @@ type MovementActionState = {
   success: string | null;
 };
 
+export type AccountActionState = {
+  error: string | null;
+  success: string | null;
+};
+
+const accountTypes = [
+  "cash",
+  "checking",
+  "savings",
+  "credit_card",
+  "investment",
+  "other",
+] as const;
+
+function isAccountType(value: string): value is (typeof accountTypes)[number] {
+  return accountTypes.some((accountType) => accountType === value);
+}
+
 function getValue(formData: FormData, name: string) {
   const value = formData.get(name);
   return typeof value === "string" ? value.trim() : "";
@@ -29,6 +47,41 @@ async function requireUser(supabase: Awaited<ReturnType<typeof createClient>>) {
   }
 
   return user;
+}
+
+export async function createAccount(
+  _previousState: AccountActionState,
+  formData: FormData,
+): Promise<AccountActionState> {
+  const name = getValue(formData, "name");
+  const accountType = getValue(formData, "account_type");
+  const currencyCode = getValue(formData, "currency_code").toUpperCase();
+
+  if (!name || name.length > 80) {
+    return { error: "Escribe un nombre de cuenta de hasta 80 caracteres.", success: null };
+  }
+  if (!isAccountType(accountType)) {
+    return { error: "Selecciona un tipo de cuenta válido.", success: null };
+  }
+  if (!/^[A-Z]{3}$/.test(currencyCode)) {
+    return { error: "Escribe un código de moneda de tres letras, como COP.", success: null };
+  }
+
+  const supabase = await createClient();
+  const user = await requireUser(supabase);
+  const { error } = await supabase.from("accounts").insert({
+    user_id: user.id,
+    name,
+    account_type: accountType,
+    currency_code: currencyCode,
+  });
+
+  if (error) {
+    throw new Error(`No se pudo crear la cuenta: ${error.message}`);
+  }
+
+  revalidatePath("/dashboard");
+  return { error: null, success: "Cuenta creada correctamente." };
 }
 
 export async function createTransaction(

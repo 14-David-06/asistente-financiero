@@ -10,6 +10,8 @@ import type {
   FinanceTransaction,
 } from "@/lib/finance/types";
 import { DeleteTransactionButton } from "./delete-transaction-button";
+import { AccountForm } from "./account-form";
+import { BackupPanel } from "./backup-panel";
 import { TransactionForm } from "./transaction-form";
 import styles from "./dashboard.module.css";
 
@@ -182,6 +184,8 @@ async function AuthenticatedDashboard() {
           </div>
         </section>
 
+        <BackupPanel />
+
         <div className={styles.contentGrid}>
           <section className={styles.panel}>
             <div className={styles.panelHeading}>
@@ -192,13 +196,13 @@ async function AuthenticatedDashboard() {
             </div>
             {accounts.length === 0 ? (
               <p className={styles.setupNotice} role="alert">
-                Tu cuenta aún no tiene una cuenta financiera disponible. Ejecuta
-                la migración de cuentas iniciales de Supabase para crear
-                “Efectivo”.
+                Aún no tienes cuentas para registrar movimientos. Agrega una cuenta para
+                empezar.
               </p>
             ) : (
               <TransactionForm accounts={accounts} categories={categories} today={today} />
             )}
+            <AccountForm currencyCode={currencyCode} />
           </section>
 
           <section className={`${styles.panel} ${styles.historyPanel}`}>

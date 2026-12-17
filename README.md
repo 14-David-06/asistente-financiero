@@ -71,6 +71,18 @@ con descripción, importe, fecha, cuenta, categoría y nota opcional. También
 muestra el resumen del mes y los 50 movimientos recientes; cada movimiento se
 puede eliminar desde la lista.
 
+El panel permite descargar un respaldo JSON de todos los datos financieros y
+restaurarlo en la misma cuenta. La restauración combina los registros sin
+eliminar datos existentes; guarda las copias descargadas en un lugar seguro.
+También puedes añadir cuentas desde el formulario de movimientos. Para llenar
+un movimiento por voz, di una frase como “Gasto 36 mil en gasolina, categoría
+Transporte, cuenta Efectivo, ayer” y revisa los campos antes de guardarlo. La
+transcripción usa el reconocimiento del navegador si está disponible; en
+iPhone puedes dictar en el campo de texto con el micrófono del teclado. Finora
+no envía audio a su servidor ni usa IA generativa, pero la disponibilidad y el
+procesamiento del dictado dependen de Safari, del teclado, de la configuración
+del dispositivo y, en algunos casos, de una conexión a internet.
+
 ## Autenticación
 
 El inicio y la creación de cuentas usan Supabase Auth mediante Server Actions y
