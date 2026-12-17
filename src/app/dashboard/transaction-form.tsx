@@ -34,6 +34,13 @@ export function TransactionForm({
   const descriptionInput = useRef<HTMLInputElement>(null);
   const notesInput = useRef<HTMLTextAreaElement>(null);
   const filteredCategories = categories.filter((category) => category.kind === type);
+  const selectedAccount = accounts.find((account) => account.id === accountId);
+  const dateLabel =
+    transactionDate === today
+      ? "Hoy"
+      : new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "short" }).format(
+          new Date(`${transactionDate}T12:00:00`),
+        );
 
   function applyVoiceDraft(draft: VoiceMovementDraft) {
     setType(draft.type);
@@ -71,25 +78,40 @@ export function TransactionForm({
         onApply={applyVoiceDraft}
       />
       <form className={styles.movementForm} action={formAction}>
-        <label className={styles.field}>
-          <span>Tipo de movimiento</span>
-          <select
-            name="transaction_type"
-            value={type}
-            onChange={(event) => {
-              if (event.target.value === "income" || event.target.value === "expense") {
-                changeType(event.target.value);
-              }
-            }}
+        <input type="hidden" name="transaction_type" value={type} />
+        <div>
+          <span className={styles.fieldCaption}>Tipo</span>
+          <div
+            className={styles.movementTypeGroup}
+            role="group"
+            aria-label="Tipo de movimiento"
           >
-            <option value="expense">Gasto</option>
-            <option value="income">Ingreso</option>
-          </select>
-        </label>
+            <button
+              className={`${styles.typeSegment} ${
+                type === "expense" ? styles.expenseSegmentActive : ""
+              }`}
+              type="button"
+              aria-pressed={type === "expense"}
+              onClick={() => changeType("expense")}
+            >
+              Gasto
+            </button>
+            <button
+              className={`${styles.typeSegment} ${
+                type === "income" ? styles.incomeSegmentActive : ""
+              }`}
+              type="button"
+              aria-pressed={type === "income"}
+              onClick={() => changeType("income")}
+            >
+              Ingreso
+            </button>
+          </div>
+        </div>
 
-        <div className={styles.formRow}>
-          <label className={styles.field}>
-            <span>Valor</span>
+        <label className={`${styles.field} ${styles.amountField}`}>
+          <span>¿Cuánto?</span>
+          <div className={styles.amountControl}>
             <input
               ref={amountInput}
               name="amount"
@@ -100,81 +122,90 @@ export function TransactionForm({
               placeholder="0"
               required
             />
-          </label>
-          <label className={styles.field}>
-            <span>Fecha</span>
-            <input
-              name="transaction_date"
-              type="date"
-              value={transactionDate}
-              onChange={(event) => setTransactionDate(event.target.value)}
-              required
-            />
-          </label>
-        </div>
+            <span>{selectedAccount?.currency_code ?? "COP"}</span>
+          </div>
+        </label>
 
         <label className={styles.field}>
-          <span>Descripción</span>
+          <span>¿En qué fue?</span>
           <input
             ref={descriptionInput}
             name="description"
             type="text"
             maxLength={120}
-            placeholder={type === "expense" ? "Ej. Mercado" : "Ej. Salario"}
+            placeholder={type === "expense" ? "Ej. Mercado o gasolina" : "Ej. Salario"}
             required
           />
         </label>
 
-        <label className={styles.field}>
-          <span>Cuenta</span>
-          <select
-            name="account_id"
-            value={accountId}
-            onChange={(event) => setAccountId(event.target.value)}
-            required
-          >
-            {accounts.map((account) => (
-              <option value={account.id} key={account.id}>
-                {account.name} · {account.currency_code}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className={styles.field}>
-          <span>Categoría</span>
-          <select
-            name="category_id"
-            value={categoryId}
-            onChange={(event) => setCategoryId(event.target.value)}
-            required
-          >
-            {filteredCategories.length === 0 ? (
-              <option value="" disabled>
-                No hay categorías para este tipo
-              </option>
-            ) : (
-              filteredCategories.map((category) => (
-                <option value={category.id} key={category.id}>
+        <div className={styles.categoryField}>
+          <span className={styles.fieldCaption}>Categoría</span>
+          <input type="hidden" name="category_id" value={categoryId} />
+          {filteredCategories.length > 0 ? (
+            <div className={styles.categoryChips} role="group" aria-label="Categoría">
+              {filteredCategories.map((category) => (
+                <button
+                  className={`${styles.categoryChip} ${
+                    categoryId === category.id ? styles.categoryChipSelected : ""
+                  }`}
+                  type="button"
+                  key={category.id}
+                  aria-pressed={categoryId === category.id}
+                  onClick={() => setCategoryId(category.id)}
+                >
                   {category.name}
-                </option>
-              ))
-            )}
-          </select>
-        </label>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className={styles.setupNotice}>No hay categorías para este tipo.</p>
+          )}
+        </div>
 
-        <details className={styles.optionalFields}>
-          <summary>Agregar nota (opcional)</summary>
-          <label className={styles.field}>
-            <span>Nota</span>
-            <textarea
-              ref={notesInput}
-              name="notes"
-              rows={2}
-              maxLength={500}
-              placeholder="Agrega un detalle si lo necesitas"
-            />
-          </label>
+        <details className={styles.movementDetails}>
+          <summary>
+            <span>Más opciones</span>
+            <span className={styles.detailsPreview}>
+              {selectedAccount?.name ?? "Cuenta"} · {dateLabel}
+            </span>
+          </summary>
+          <div className={styles.detailsFields}>
+            <label className={styles.field}>
+              <span>Cuenta</span>
+              <select
+                name="account_id"
+                value={accountId}
+                onChange={(event) => setAccountId(event.target.value)}
+                required
+              >
+                {accounts.map((account) => (
+                  <option value={account.id} key={account.id}>
+                    {account.name} · {account.currency_code}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={styles.field}>
+              <span>Fecha</span>
+              <input
+                name="transaction_date"
+                type="date"
+                value={transactionDate}
+                onChange={(event) => setTransactionDate(event.target.value)}
+                required
+              />
+            </label>
+            <label className={styles.field}>
+              <span>Nota (opcional)</span>
+              <textarea
+                ref={notesInput}
+                name="notes"
+                rows={2}
+                maxLength={500}
+                placeholder="Un detalle extra, si hace falta"
+              />
+            </label>
+          </div>
         </details>
 
         {state.error && (
@@ -189,7 +220,7 @@ export function TransactionForm({
         )}
 
         <button className={styles.saveButton} type="submit" disabled={isPending}>
-          {isPending ? "Guardando..." : "Guardar movimiento"}
+          {isPending ? "Guardando..." : `Guardar ${type === "expense" ? "gasto" : "ingreso"}`}
         </button>
       </form>
     </>

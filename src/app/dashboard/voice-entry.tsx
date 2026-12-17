@@ -69,6 +69,7 @@ export function VoiceEntry({
   const [transcript, setTranscript] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [isListening, setIsListening] = useState(false);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
   const supportsRecognition = useSyncExternalStore(
     subscribeToVoiceSupport,
     getVoiceSupport,
@@ -109,6 +110,7 @@ export function VoiceEntry({
 
   function toggleRecognition() {
     if (!supportsRecognition) {
+      setIsEditorOpen(true);
       transcriptInput.current?.focus();
       setMessage(
         "El reconocimiento directo no está disponible. Usa el micrófono del teclado o el dictado del sistema y luego completa el formulario.",
@@ -122,6 +124,7 @@ export function VoiceEntry({
     }
 
     if (!window.isSecureContext) {
+      setIsEditorOpen(true);
       transcriptInput.current?.focus();
       setMessage(
         "El micrófono directo requiere una conexión segura (HTTPS). Puedes usar el dictado del teclado.",
@@ -133,6 +136,7 @@ export function VoiceEntry({
     const Recognition =
       speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
     if (!Recognition) {
+      setIsEditorOpen(true);
       transcriptInput.current?.focus();
       setMessage("Usa el micrófono del teclado o el dictado del sistema para escribir la frase.");
       return;
@@ -148,6 +152,7 @@ export function VoiceEntry({
     recognition.onresult = (event) => {
       const value = Array.from(event.results, (result) => result[0].transcript).join(" ").trim();
       receivedResult = Boolean(value);
+      setIsEditorOpen(true);
       setTranscript(value);
       if (value) applyTranscript(value);
     };
@@ -167,6 +172,7 @@ export function VoiceEntry({
                   : "No se pudo transcribir. Revisa los permisos o usa el dictado del teclado.";
       setMessage(reason);
       setIsListening(false);
+      setIsEditorOpen(true);
       transcriptInput.current?.focus();
     };
     recognition.onend = () => {
@@ -184,57 +190,55 @@ export function VoiceEntry({
     } catch {
       recognitionRef.current = null;
       setIsListening(false);
+      setIsEditorOpen(true);
       setMessage("No se pudo iniciar el micrófono. Revisa los permisos y usa el dictado del teclado como alternativa.");
       transcriptInput.current?.focus();
     }
   }
 
   return (
-    <section className={styles.voicePanel} aria-label="Completar movimiento por voz">
-      <div className={styles.voiceHeading}>
-        <div>
-          <p className={styles.eyebrow}>NOTA DE VOZ</p>
-          <h3>Completa el formulario hablando</h3>
-        </div>
-        <button
-          className={styles.voiceButton}
-          type="button"
-          onClick={toggleRecognition}
-          aria-pressed={supportsRecognition ? isListening : undefined}
-        >
-          {supportsRecognition
-            ? isListening
-              ? "Detener"
-              : "Grabar una frase"
-            : "Dictar con teclado"}
-        </button>
-      </div>
-      <label className={styles.field}>
-        <span>Frase del movimiento</span>
-        <textarea
-          ref={transcriptInput}
-          value={transcript}
-          onChange={(event) => setTranscript(event.target.value)}
-          rows={2}
-          lang="es-CO"
-          enterKeyHint="done"
-          placeholder="Ej. Gasto 36 mil en gasolina, categoría Transporte, cuenta Efectivo, ayer"
-        />
-      </label>
-      <p className={styles.voiceHint}>
-        {supportsRecognition
-          ? "También puedes revisar o corregir la transcripción antes de interpretarla. Si el micrófono falla, usa el dictado del teclado; en iPhone, actívalo en Ajustes > General > Teclado."
-          : "En iPhone, toca el micrófono del teclado para dictar; si no aparece, actívalo en Ajustes > General > Teclado. En otros dispositivos, usa el dictado del sistema o el teclado."}
-        {" "}Finora no envía audio a su servidor ni usa IA generativa. El reconocimiento del navegador puede requerir conexión.
-      </p>
+    <section className={styles.voiceEntry} aria-label="Completar movimiento por voz">
       <button
-        className={styles.voiceApplyButton}
+        className={styles.voiceButton}
         type="button"
-        onClick={() => applyTranscript(transcript)}
-        disabled={!transcript.trim()}
+        onClick={toggleRecognition}
+        aria-pressed={supportsRecognition ? isListening : undefined}
       >
-        Completar formulario
+        <span aria-hidden="true">{isListening ? "■" : "🎙"}</span>
+        {supportsRecognition
+          ? isListening
+            ? "Escuchando…"
+            : "Dictar movimiento"
+          : "Dictar en el teclado"}
       </button>
+      {isEditorOpen && (
+        <div className={styles.voiceEditor}>
+          <label className={styles.field}>
+            <span>Di el tipo, monto y descripción</span>
+            <textarea
+              ref={transcriptInput}
+              value={transcript}
+              onChange={(event) => setTranscript(event.target.value)}
+              rows={2}
+              lang="es-CO"
+              enterKeyHint="done"
+              placeholder="Ej. Gasto 36 mil en gasolina, Transporte, Efectivo, ayer"
+            />
+          </label>
+          <p className={styles.voiceHint}>
+            En iPhone, usa el micrófono del teclado. Actívalo en Ajustes &gt; General &gt;
+            Teclado si no aparece. Finora no envía audio a su servidor ni usa IA generativa.
+          </p>
+          <button
+            className={styles.voiceApplyButton}
+            type="button"
+            onClick={() => applyTranscript(transcript)}
+            disabled={!transcript.trim()}
+          >
+            Completar campos
+          </button>
+        </div>
+      )}
       {message && (
         <p className={styles.formMessage} role="status">
           {message}

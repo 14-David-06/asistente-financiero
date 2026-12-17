@@ -190,7 +190,7 @@ async function AuthenticatedDashboard() {
           <section className={styles.panel}>
             <div className={styles.panelHeading}>
               <div>
-                <p className={styles.eyebrow}>REGISTRO MANUAL</p>
+                <p className={styles.eyebrow}>CAPTURA RÁPIDA</p>
                 <h2>Nuevo movimiento</h2>
               </div>
             </div>
